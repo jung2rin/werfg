@@ -1,1 +1,2 @@
-streamlit
+# No external dependencies required.
+# HTML5, CSS3, Vanilla JavaScript

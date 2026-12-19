@@ -1,36 +1,25 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#131927">
-    <title>합리적 의심 | 법정</title>
-</head>
+import streamlit as st
+import streamlit.components.v1 as components
+from pathlib import Path
 
-<body>
+st.set_page_config(
+    page_title="합리적 의심",
+    page_icon="⚖️",
+    layout="wide"
+)
 
-    <div class="app">
-        <header class="bar">
-            <span class="brand">
-                § 합리적 의심
-            </span>
-            <div id="toolbar" class="bar-right"></div>
-        </header>
+folder = Path(__file__).resolve().parent
 
-        <main id="scene" class="scene home"></main>
-    </div>
+html = (folder / "index.html").read_text(encoding="utf-8")
+js = (folder / "game-v12.js").read_text(encoding="utf-8")
 
-    <div id="modal"></div>
+html = html.replace(
+    '<script src="./game-v12.js"></script>',
+    "<script>\n" + js + "\n</script>"
+)
 
-    <div id="abilityFX"
-         class="ability-fx"
-         aria-hidden="true">
-    </div>
-
-    <div id="voiceSettings"></div>
-
-    <script src="./game-v12.js"></script>
-
-</body>
-</html>
+components.html(
+    html,
+    height=900,
+    scrolling=True
+)

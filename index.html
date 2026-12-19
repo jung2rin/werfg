@@ -3,4 +3,450 @@
 </head>
 <body><div class="app"><header class="bar"><span class="brand">§ &nbsp; 합리적 의심</span><div id="toolbar" class="bar-right"></div></header><main id="scene" class="scene home"></main></div><div id="modal"></div><div id="abilityFX" class="ability-fx" aria-hidden="true"></div><div id="voiceSettings"></div>
 <script src="./game-v12.js"></script>
-</body></html>
+<style>
+.drama-scene {
+    padding-top: 110px;
+}
+
+.drama-banner {
+    position: relative;
+    z-index: 2;
+    width: min(760px, 92%);
+    margin: 10px auto 30px;
+    padding: 15px;
+    text-align: center;
+    color: #fff4db;
+    background: linear-gradient(
+        120deg, #291b32, #69313a, #291b32
+    );
+    border: 2px solid #e6aa85;
+    border-radius: 10px;
+    box-shadow: 0 0 25px #eb77595c;
+    animation: dramaAppear 0.6s both;
+}
+
+.drama-banner small {
+    display: block;
+    color: #ffbf9e;
+    letter-spacing: 4px;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.drama-banner strong {
+    font-size: clamp(23px, 5vw, 36px);
+}
+
+.drama-exhibits {
+    display: flex;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.drama-evidence {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 9px;
+    padding: 8px;
+    background: #26394d;
+    border: 1px solid #c9a66d;
+    border-radius: 8px;
+    color: #ffe8b9;
+    animation: dramaAppear 0.7s both;
+}
+
+.drama-evidence .photo {
+    width: 100px;
+    flex-shrink: 0;
+}
+
+.drama-memo {
+    background: #f6e9ce;
+    color: #302820;
+    padding: 12px;
+    margin: 10px 0;
+    border-left: 5px solid #bb5940;
+    border-radius: 5px;
+    animation: dramaAppear 0.8s both;
+}
+
+.drama-memo b {
+    color: #a84432;
+    font-size: 12px;
+}
+
+.drama-memo p {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 7px 0;
+}
+
+@keyframes dramaAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .drama-evidence .photo {
+        width: 55px;
+    }
+
+    .drama-evidence {
+        font-size: 12px;
+    }
+
+    .drama-banner {
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drama-banner,
+    .drama-evidence,
+    .drama-memo {
+        animation: none;
+    }
+}
+</style>
+
+<script>
+(() => {
+
+    if (
+        typeof render !== "function" ||
+        typeof advance !== "function" ||
+        typeof twistScenes !== "undefined" ||
+        window.v13DramaInstalled
+    ) return;
+
+    window.v13DramaInstalled = true;
+
+    const scenes = [
+
+        // CASE 01: 차이나타운
+
+        [
+            [
+                "예약 장부의 진짜 의미",
+
+                "잠깐! 추가 확인 메모가 도착했습니다. 이 이름은 실제 예약자의 신원까지 증명합니까?",
+
+                "장부에는 접수 당시 전달받은 이름만 기록됨. 실명 확인은 하지 않음.",
+
+                [1, 2],
+
+                "소속과 실제 신원을 따로 확인한다.",
+                "장부에 적힌 이름으로 범인을 확정한다.",
+
+                0,
+
+                "공식 예약 기록의 부재는 실제 행위자의 신원까지 증명하지 않습니다."
+            ],
+
+            [
+                "같은 이름, 다른 결론",
+
+                "기록 담당자의 최종 의견이 예상과 다릅니다. 마지막 줄을 확인하세요!",
+
+                "이름은 일치하지만 실제 작성자는 확인되지 않음.",
+
+                [2, 1],
+
+                "동일 인물로 확정한다.",
+                "이름 일치는 단서로만 인정한다.",
+
+                1,
+
+                "이름이 같다는 사실과 동일 인물이라는 결론은 다릅니다."
+            ],
+
+            [
+                "피해는 확실하다. 그런데…",
+
+                "사진을 제출한 사람이 중요한 점을 정정했습니다. 이 사진은 책임자의 신원도 보여 줍니까?",
+
+                "남은 식재료는 직접 확인했으나 예약자는 직접 확인하지 못함.",
+
+                [0, 2],
+
+                "피해와 책임자의 신원은 나누어 판단한다.",
+                "피해가 크니 책임자도 확정한다.",
+
+                0,
+
+                "피해의 존재와 책임자의 신원은 별개입니다."
+            ]
+        ],
+
+        // CASE 02: 홍대
+
+        [
+            [
+                "증언이 뒤집힌 순간",
+
+                "잠시만요! 증인이 자신의 진술을 정정했습니다. 다른 사람의 말이 기억에 섞였다는군요.",
+
+                "구체적인 발언은 사건 이후에 들은 설명과 섞였을 가능성이 있음.",
+
+                [1, 0],
+
+                "각 증언의 출처를 다시 확인한다.",
+                "진술이 다른 사람을 거짓말쟁이로 지목한다.",
+
+                0,
+
+                "기억이 다르다고 바로 거짓말이라는 뜻은 아닙니다."
+            ],
+
+            [
+                "영상에 없었던 정보",
+
+                "잠깐! 영상의 설명 문구는 원본 발언을 옮긴 글이 아니었습니다.",
+
+                "설명 문구는 검토자가 작성한 요약임. 원본 음성은 없음.",
+
+                [0, 1],
+
+                "설명이 있으니 실제 발언도 입증됐다.",
+                "영상과 요약문을 구분해 검토한다.",
+
+                1,
+
+                "영상에 담기지 않은 음성은 따로 증명해야 합니다."
+            ],
+
+            [
+                "피해 기록의 함정",
+
+                "마지막 문서의 작은 문장 하나가 결론을 바꿉니다. 이 기록은 위협 여부까지 답해 줍니까?",
+
+                "신체적 피해 여부만 확인함. 위협의 존재 여부는 확인 범위 아님.",
+
+                [2, 0],
+
+                "신체적 피해 확인 여부만 인정한다.",
+                "다친 사람이 없으니 위협도 없었다고 본다.",
+
+                0,
+
+                "신체적 피해와 위협 여부는 별개의 판단입니다."
+            ]
+        ]
+    ];
+
+    // 새로운 반전 화면
+
+    const originalRender = render;
+
+    render = function () {
+
+        originalRender();
+
+        if (active < 0) return;
+
+        const st = s();
+
+        if (![
+            "v13Reveal",
+            "v13Reply",
+            "v13Suspense"
+        ].includes(st.phase)) return;
+
+        const scene = $("scene");
+
+        const header = scene.innerHTML.split(
+            '<div class="actor-area'
+        )[0];
+
+        const t = scenes[active][st.w];
+
+        let title = t[0];
+        let body;
+
+        if (st.phase === "v13Reveal") {
+
+            const exhibits = t[3].map(i =>
+
+                '<div class="drama-evidence">' +
+
+                photo(active * 3 + i) +
+
+                '<b>' +
+                esc(easyEvidence[active][i].title) +
+                '</b></div>'
+
+            ).join("");
+
+            body = dialogue(
+                "재판장",
+                t[1],
+
+                '<div class="drama-exhibits">' +
+                exhibits +
+                '</div>' +
+
+                '<div class="drama-memo">' +
+                '<b>추가 확인 메모 · 가상 자료</b>' +
+                '<p>' + esc(t[2]) + '</p></div>' +
+
+                choices([t[4], t[5]], "v13-choice"),
+
+                "돌발 선택 · 정답 +10점 / 오답 −12점"
+            );
+
+        } else if (st.phase === "v13Reply") {
+
+            title = st.v13Choice === t[6]
+                ? "반전 포착!"
+                : "판단의 함정!";
+
+            body = dialogue(
+                "재판장",
+                t[7],
+                row("변론 이어가기")
+            );
+
+        } else {
+
+            title = "법정에 침묵이 내려앉았다.";
+
+            body = dialogue(
+                "재판장",
+                "양측의 증언과 자료를 검토했습니다. 이제 가상 재판의 결과를 말씀드리겠습니다.",
+                row("판결 듣기")
+            );
+        }
+
+        scene.className += " drama-scene";
+
+        scene.innerHTML =
+
+            header +
+
+            pair(4, role, "left") +
+
+            '<div class="drama-banner">' +
+
+            '<small>⚖ 긴급 재검토 · 창작 장면</small>' +
+
+            '<strong>' +
+            esc(title) +
+            '</strong></div>' +
+
+            body;
+
+        if (currentVoiceLine) speakLine();
+    };
+
+    // 기존 재판 진행에 반전 삽입
+
+    const originalAdvance = advance;
+
+    advance = function () {
+
+        const st = s();
+        const p = st.phase;
+
+        if (p === "goodEvidence" && !st.v13Used) {
+
+            st.v13Used = true;
+
+            setPhase("v13Reveal");
+
+            playSound("gavel");
+
+        } else if (p === "v13Reply") {
+
+            setPhase("witnessConcede");
+
+        } else if (
+            p === "argument" ||
+
+            (p === "witnessConcede" && !isLawyer()) ||
+
+            (p === "badEvidence" && st.health <= 0)
+        ) {
+
+            setPhase("v13Suspense");
+
+            playSound("gavel");
+
+        } else if (p === "v13Suspense") {
+
+            setPhase("verdict");
+
+        } else {
+
+            originalAdvance();
+        }
+    };
+
+    // 돌발 선택과 실시간 점수 변화
+
+    document.addEventListener("click", e => {
+
+        const b = e.target.closest("button");
+
+        if (
+            !b ||
+            b.dataset.v13Choice === undefined ||
+            active < 0
+        ) return;
+
+        const st = s();
+
+        if (st.phase !== "v13Reveal") return;
+
+        const t = scenes[active][st.w];
+
+        const chosen = Number(b.dataset.v13Choice);
+
+        if (chosen !== 0 && chosen !== 1) return;
+
+        st.v13Choice = chosen;
+
+        const ok = chosen === t[6];
+
+        log("돌발 재검토", t[4 + chosen]);
+
+        changeScore(
+            ok ? 10 : -12,
+            ok ? "반전 포착" : "판단의 함정"
+        );
+
+        playSound(ok ? "correct" : "wrong");
+
+        setPhase("v13Reply");
+    });
+
+    // 재판 후 추가 이야기
+
+    const oldPost = postLines;
+
+    postLines = function () {
+
+        const lines = oldPost();
+
+        if (Number.isInteger(s().v13Choice)) {
+
+            return lines.concat([
+                [
+                    "나",
+                    "그 순간의 정정 메모가 기억난다. 확신보다 증거가 중요하다는 걸 깨달았다."
+                ]
+            ]);
+        }
+
+        return lines;
+    };
+
+})();
+</script></body></html>
